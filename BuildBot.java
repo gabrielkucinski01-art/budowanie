@@ -44,12 +44,12 @@ public class BuildBot {
     // ---- USTAWIENIA ----
     static final int EAT_BELOW = 14;        // jedz gdy głód <= 14
     static final double REACH = 4.0;        // zasięg stawiania (w blokach)
-    static final int PLACE_DELAY = 6;       // ticków między blokami (+0..4 losowo) - lekko wolniej niż wcześniej
-    static final float ROT_YAW = 14f;       // max obrót w poziomie na tick
-    static final float ROT_PITCH = 9f;      // max obrót w pionie na tick
-    static final float ROT_EASE = 0.28f;    // jak mocno zwalniamy przy zbliżaniu się do celu
-    static final float ROT_INERTIA = 0.5f;  // bezwładność ruchu głowy (0..1, mniej = płynniej)
-    static final int AIM_SETTLE = 2;        // ile ticków głowa ma być "ustabilizowana" przed kliknięciem
+    static final int PLACE_DELAY = 1;       // ticków między blokami (+0..1 losowo) - szybki tryb
+    static final float ROT_YAW = 40f;       // max obrót w poziomie na tick
+    static final float ROT_PITCH = 30f;      // max obrót w pionie na tick
+    static final float ROT_EASE = 0.6f;    // jak mocno zwalniamy przy zbliżaniu się do celu
+    static final float ROT_INERTIA = 0.85f;  // bezwładność ruchu głowy (0..1, mniej = płynniej)
+    static final int AIM_SETTLE = 1;        // ile ticków głowa ma być "ustabilizowana" przed kliknięciem
     static final long MAX_VOLUME = 200000;  // max liczba pól w obszarze
 
     static final Set<Item> BAD_FOOD = Set.of(
@@ -280,7 +280,6 @@ public class BuildBot {
 
         if (target != null && !isCandidate(w, target, p)) target = null;
         if (target == null) {
-            if (tickCounter % 3 != 0) return;
             target = findTarget(w, p);
             targetTicks = 0;
             alignTicks = 0;
@@ -323,7 +322,7 @@ public class BuildBot {
 
         if (!equipBlock(mc, p)) return;
         smoothLook(mc, p, aim.point);
-        float tol = Math.max(1.2f, gcd(mc) * 2.5f);
+        float tol = Math.max(2.0f, gcd(mc) * 2.5f);
         if (yawDev > tol || pitchDev > tol) { aimedTicks = 0; return; }
         if (++aimedTicks < AIM_SETTLE) return;
         if (cooldown > 0) return;
@@ -340,7 +339,7 @@ public class BuildBot {
         ActionResult r = mc.interactionManager.interactBlock(p, Hand.MAIN_HAND, hit);
         if (r.isAccepted()) p.swingHand(Hand.MAIN_HAND);
         pending = target;
-        cooldown = PLACE_DELAY + rnd.nextInt(5);
+        cooldown = PLACE_DELAY + rnd.nextInt(2);
         aimedTicks = 0;
     }
 
