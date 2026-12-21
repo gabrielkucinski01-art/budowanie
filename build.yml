@@ -1,0 +1,56 @@
+name: Build BuildBot - Fabric 1.21.4
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Show project files
+        run: |
+          echo "Repository root:"
+          ls -la
+          test -f settings.gradle
+          test -f build.gradle
+          test -f src/main/resources/fabric.mod.json
+
+      - name: Build BuildBot
+        run: gradle --no-daemon clean build
+
+      - name: Verify JAR
+        run: |
+          ls -lah build/libs/
+          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          test -n "$JAR"
+          echo "Created: $JAR"
+
+      - name: Upload BuildBot JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: BuildBot-Fabric-1.21.4
+          path: build/libs/*.jar
+          if-no-files-found: error

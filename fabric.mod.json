@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "buildbot",
+  "version": "${version}",
+  "name": "BuildBot",
+  "description": "Zaznacz teren przez /set 1-4, wybierz blok pod klawiszem C, a bot postawi go na całym obszarze.",
+  "authors": [
+    "Ty"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "pl.buildbot.BuildBotClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
